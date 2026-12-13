@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ai-credit-collector",
+  "version": "0.7.0-beta.9",
+  "description": "从用户已登录的 Ego 浏览器检查、领取和核验国内 AI 平台免费额度，附本地账户面板；Windows 桌面客户端可自动唤起、领取并关闭。",
+  "author": {
+    "name": "zhyxing",
+    "url": "https://github.com/wochixiaodingdang-cmd"
+  },
+  "homepage": "https://github.com/wochixiaodingdang-cmd",
+  "license": "SEE LICENSE IN LICENSE"
+}

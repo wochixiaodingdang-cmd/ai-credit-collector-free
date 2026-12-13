@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 额度工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="brand"><span class="brand-icon" aria-hidden="true">✦</span> AI 额度工作台</a>
+      <nav aria-label="工作台导航"><a href="#accounts">账户</a><a href="#balances">余额与到期</a><a href="#history">领取记录</a></nav>
+      <span class="local"><i></i>本机运行</span>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div class="intro-copy">
+        <p id="day" class="date"></p>
+        <h1 id="title">今日免费额度</h1>
+        <p class="intro-text">连接你的平台账号，核对并领取今天可用的免费额度。</p>
+      </div>
+      <div class="intro-actions">
+        <button type="button" id="check" class="button secondary">核对今日额度</button>
+        <button type="button" id="claim" class="button primary">一键领取 <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+    <section class="metrics" aria-label="今日领取概况">
+      <div><span class="metric-label">网页平台</span><strong id="web-count">10</strong></div>
+      <div><span class="metric-label"><i class="dot good"></i>已连接</span><strong id="connected-count">0</strong></div>
+      <div><span class="metric-label"><i class="dot accent"></i>今日有到账记录</span><strong id="received-count">0</strong></div>
+    </section>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <section id="daily" class="handoff" aria-labelledby="daily-title" hidden>
+      <div><strong id="daily-title">每日自动领取</strong><p id="daily-status"></p><p id="daily-results"></p></div>
+      <button id="daily-login" class="button secondary" type="button" hidden>集中登录与验证</button>
+    </section>
+    <section id="pending" class="handoff" aria-label="等待登录" hidden>
+      <div><strong>Ego 已打开平台官网</strong><p id="pending-label"></p></div>
+      <div class="handoff-actions">
+        <button id="resume" class="button secondary" type="button">返回核对</button>
+        <button id="resume-confirm" class="button primary" type="button">我已登录，返回工作台</button>
+      </div>
+    </section>
+    <section id="accounts" aria-labelledby="accounts-title">
+      <div class="section-heading">
+        <div><h2 id="accounts-title">平台账户</h2><p>勾选要处理的平台。官网沿用 Ego 登录，客户端沿用各自的登录。</p></div>
+        <label class="select"><input id="select-all" type="checkbox"> <span>全选可一键领取的平台</span></label>
+      </div>
+      <div class="cards" id="cards" aria-live="polite" aria-busy="true"></div>
+    </section>
+    <section id="balances" aria-labelledby="balances-title">
+      <div class="section-heading">
+        <div><h2 id="balances-title">余额与到期</h2><p id="balance-summary">余额按平台原单位显示，以最近一次核对为准。</p></div>
+        <button id="balance" class="button secondary" type="button" disabled>核对余额和有效期</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">平台</th><th scope="col">可用余额</th><th scope="col">官方到期明细</th><th scope="col">每日福利有效期</th><th scope="col">上次核对</th></tr></thead>
+          <tbody id="balance-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="history" aria-labelledby="history-title">
+      <div class="section-heading"><div><h2 id="history-title">领取记录</h2><p>到账金额按平台原单位显示。</p></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">平台</th><th scope="col">结果</th><th scope="col">额度</th><th scope="col">核对时间</th><th scope="col">原因或凭证</th></tr></thead>
+          <tbody id="records"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>登录由 Ego 浏览器和官方客户端管理。</footer>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-platforms" class="selected-names"></p>
+      <p id="confirm-detail"></p>
+      <label id="screenshot-row" class="select"><input type="checkbox" id="screenshot"> 保存所选官网的到账局部截图到 local-data/evidence</label>
+      <div class="dialog-actions">
+        <button class="button secondary" value="cancel">取消</button>
+        <button id="approve" class="button primary" value="approve">确认</button>
+      </div>
+    </form>
+  </dialog>
+  <template id="card-template">
+    <article class="card">
+      <div class="card-start">
+        <span class="platform-icon" aria-hidden="true"></span>
+        <div class="card-identity"><h3></h3><span class="kind"></span></div>
+        <label class="card-select"><input type="checkbox"><span class="sr-only"></span></label>
+      </div>
+      <p class="description"></p>
+      <div class="card-status"><span class="chip"></span><span class="today"></span></div>
+      <div class="card-actions">
+        <button class="button secondary action" type="button"></button>
+        <button class="button secondary card-check" type="button" hidden>核对今日额度</button>
+        <a class="service-notice" target="_blank" rel="noopener noreferrer" hidden>官方公告</a>
+        <a class="client-download" target="_blank" rel="noopener noreferrer" hidden>官方下载</a>
+        <button class="button secondary self-confirm" type="button" hidden>我已登录</button>
+        <button class="disconnect" type="button" hidden>断开</button>
+      </div>
+      <div class="client-confirm" hidden>
+        <p></p>
+        <div class="client-actions">
+          <button class="button secondary client-cancel" type="button">取消</button>
+          <button class="button primary client-approve" type="button">同意并领取</button>
+        </div>
+      </div>
+      <p class="client-feedback" role="status"></p>
+    </article>
+  </template>
+</body>
+</html>

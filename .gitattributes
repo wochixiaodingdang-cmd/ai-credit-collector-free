@@ -1,0 +1,10 @@
+# 不做任何换行/编码转换，避免 PowerShell 脚本与 JSON 清单在提交时被改动
+* -text
+
+# 明确二进制
+*.exe binary
+*.zip binary
+*.7z binary
+*.ico binary
+*.png binary
+*.jpg binary

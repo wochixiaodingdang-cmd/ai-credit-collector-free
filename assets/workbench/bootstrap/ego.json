@@ -1,0 +1,9 @@
+{
+  "windowsX64": "https://cdn.ego.app/setup/windows/x64/egoliteSetup.exe",
+  "windowsPublisher": "(?i)(?:^|,\\s*)CN=CITRO LABS PTE\\. LIMITED(?:,|$)",
+  "darwin": {
+    "arm64": "https://cdn.ego.app/setup/macos/arm64/egolite.dmg",
+    "x64": "https://cdn.ego.app/setup/macos/x64/egolite.dmg"
+  },
+  "darwinTeam": "JGQLC6YQYJ"
+}

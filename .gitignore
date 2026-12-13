@@ -1,0 +1,26 @@
+# 运行时二进制（体积原因不入库；按 vendor/node/manifest.json 的 sha256 校验后放入）
+assets/workbench/vendor/node/win-x64/node.exe
+assets/workbench/vendor/node/darwin-arm64/node
+assets/workbench/vendor/node/darwin-x64/node
+
+# 本机数据与日志
+local-data/
+*.log
+
+# 构建产物
+*.zip
+*.7z
+*.exe.tmp
+
+# 系统与编辑器
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+records.json
+daily-approval.json
+daily-runs/
+evidence/
+*.bak
+.env*

@@ -1,0 +1,20 @@
+AI 额度工作台 / ai-credit-collector
+Copyright (c) 2026 zhyxing. All rights reserved.
+
+作者 / Author：zhyxing
+联系 / Contact：https://github.com/wochixiaodingdang-cmd
+许可 / License：见 LICENSE（保留署名 · 禁止商用转售）
+首发 / First release：v1.0.0，2026-12-12（beta 线自 2026-12-10 起内部验证）
+
+本项目的原始设计与实现由作者本人完成。分发或修改时请保留本文件与 LICENSE，并保留项目名称与作者署名。
+
+## 第三方组件
+
+- **Node.js v24.24.0**：随包分发，用于运行工作台与 CLI。许可证见 `assets/workbench/vendor/node/win-x64/LICENSE`；各平台二进制与校验值见 `assets/workbench/vendor/node/manifest.json`。
+- **Ego Browser / Ego Lite**：**不随本包分发**。由用户从官方渠道安装，工作台仅调用本机已安装的官方 CLI（启动器会校验其版本与发布者）。
+- **Windows UI Automation**：操作系统组件，用于驱动本机已安装、签名有效的官方桌面客户端。
+- 各 AI 平台的名称、界面与活动规则归各自权利人所有。本项目与任何平台均无隶属或合作关系。
+
+## 商标
+
+「AI 额度工作台」「ai-credit-collector」及作者署名仅用于标识本项目的来源。未经书面许可，不得用于暗示背书、或用于修改版/衍生版的命名。

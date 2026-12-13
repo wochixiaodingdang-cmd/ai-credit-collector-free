@@ -1,0 +1,151 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { once } from "node:events";
+import { mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { promisify } from "node:util";
+import { fileURLToPath } from "node:url";
+import { readDailyStatus, runDaily, validApproval } from "../panel/daily.mjs";
+import { beijingDay } from "../panel/platforms.mjs";
+import { createPanel } from "../panel/server.mjs";
+
+const execute = promisify(execFile);
+const day = "2026-12-08";
+const agreement = { version: 1, from: day, through: "2026-12-21", ids: ["monkeycode", "jimeng"] };
+
+test("daily approval is valid only for approved platforms and a finite range of Beijing days", () => {
+  assert.equal(validApproval(agreement, "2026-12-07"), false);
+  assert.equal(validApproval(agreement, day), true);
+  assert.equal(validApproval(agreement, "2026-12-21"), true);
+  assert.equal(validApproval(agreement, "2026-12-22"), false);
+  assert.equal(validApproval({ ...agreement, ids: ["unknown"] }, day), false);
+  assert.equal(validApproval({ ...agreement, through: "2026-12-32" }, day), false);
+});
+
+test("agents can preview and authorize a specific set of platform IDs without opening the browser", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "credit-config-test-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const path = new URL("../panel/daily.mjs", import.meta.url);
+  const call = async (...args) => {
+    const result = await execute(process.execPath, [fileURLToPath(path), ...args], {
+      env: { ...process.env, CREDIT_DATA_DIR: dir },
+    });
+    return JSON.parse(result.stdout);
+  };
+  const selected = "--ids=wps,xiaoyunque";
+  const plan = await call("plan", selected);
+  assert.deepEqual(plan.map(({ id, action }) => [id, action]), [["wps", "claim"], ["xiaoyunque", "check"]]);
+  assert.equal((await call("authorize", selected, "--from=" + day, "--through=" + day, "--approved")).count, 2);
+  assert.equal((await call("status")).trial.count, 2);
+  await assert.rejects(call("plan", "--ids=pai"));
+  await assert.rejects(call("run", "--ids", "wps", "--approved"));
+});
+
+test("the CLI can start from a linked installation directory", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "credit-linked-install-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const install = join(dir, "workbench");
+  await symlink(fileURLToPath(new URL("../", import.meta.url)), install, process.platform === "win32" ? "junction" : "dir");
+  const { stdout } = await execute(process.execPath, [join(install, "panel", "daily.mjs"), "plan", "--ids=wps"]);
+  assert.deepEqual(JSON.parse(stdout).map(({ id }) => id), ["wps"]);
+});
+
+test("daily mode checks automatic credits, skips removed channels, and continues after a batch fails", async () => {
+  const seen = [];
+  const report = await runDaily({
+    ids: ["workbuddy", "jimeng", "monkeycode", "modelscope", "doubao", "trae", "qoder", "minimax", "lobsterai", "skywork"], day,
+    send: async (body) => {
+      seen.push(body);
+      if (body.ids[0] === "monkeycode") throw new Error("simulated disconnect");
+      const statuses = { jimeng: "automatic" };
+      return { pending: [], results: body.ids.map((id) => ({ id, day, status: statuses[id] || "permission" })) };
+    },
+  });
+  assert.deepEqual(seen.map(({ mode, ids }) => [mode, ids[0]]),
+    [["claim", "monkeycode"], ["check", "jimeng"], ["claim", "workbuddy"], ["claim", "lobsterai"]]);
+  assert.ok(seen.every(({ screenshots }) => screenshots === false));
+  assert.deepEqual(report.results.map(({ status }) => status),
+    ["permission", "automatic", "runner-error", "permission"]);
+});
+
+test("a user-owned browser handoff leaves the client runner available", async () => {
+  const seen = [];
+  const report = await runDaily({
+    ids: ["monkeycode", "raccoon", "workbuddy"], day,
+    send: async (body) => {
+      const [id] = body.ids;
+      seen.push(id);
+      return { pending: ["monkeycode"], results: id === "workbuddy" ? [{ id, day, status: "claimed", amount: 100 }] : [] };
+    },
+  });
+  assert.deepEqual(seen, ["monkeycode", "workbuddy"]);
+  assert.deepEqual(report.results.map(({ status }) => status), ["handoff", "handoff", "claimed"]);
+});
+
+test("the dashboard uses current same-account receipts over an older daily batch", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "credit-summary-test-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(join(dir, "records.json"), JSON.stringify({
+    accounts: { wps: { binding: "active" }, coze: { binding: "changed" } },
+    records: [
+      { id: "wps", day, status: "claimed", amount: 100, binding: "active" },
+      { id: "coze", day, status: "claimed", amount: 20, binding: "older" },
+      { id: "pai", day, status: "unconfirmed", amount: null },
+    ],
+  }));
+  const { today } = await readDailyStatus(dir, day);
+  assert.deepEqual(today.results, [
+    { id: "wps", status: "claimed", amount: 100 },
+  ]);
+});
+
+test("the scheduled CLI does not contact providers before approval or run a duplicate same-day delivery", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "credit-daily-test-"));
+  const current = beijingDay();
+  let visits = 0;
+  const server = createPanel({ dataDir: dir, runner: async ({ mode, day, platforms }) => {
+    visits++;
+    return { results: platforms.map(({ id }) => ({ id, day, status: mode === "claim" ? "claimed" : "automatic", amount: 100 })) };
+  } });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(async () => {
+    await new Promise((finish) => server.close(finish));
+    await rm(dir, { recursive: true, force: true });
+  });
+  const cliPath = new URL("../panel/daily.mjs", import.meta.url);
+  const call = async () => {
+    const result = await execute(process.execPath, [fileURLToPath(cliPath), "scheduled", "--port=" + server.address().port], {
+      env: { ...process.env, CREDIT_DATA_DIR: dir },
+    });
+    return JSON.parse(result.stdout);
+  };
+  assert.equal((await call()).status, "outside-approved-dates");
+  assert.equal(visits, 0);
+  await writeFile(join(dir, "daily-approval.json"), JSON.stringify({ ...agreement, from: current, through: current }));
+  const origin = "http://127.0.0.1:" + server.address().port;
+  const events = await fetch(origin + "/api/updates", { signal: AbortSignal.timeout(3000) });
+  const reader = events.body.getReader();
+  const decoder = new TextDecoder();
+  try {
+    let received = decoder.decode((await reader.read()).value);
+    const running = Promise.all([call(), call()]);
+    while (!received.includes("data: daily\n\n")) {
+      const event = await reader.read();
+      assert.equal(event.done, false);
+      received += decoder.decode(event.value);
+    }
+    const summary = await (await fetch(origin + "/api/daily")).json();
+    const runs = await running;
+    const report = runs.find((item) => item.results);
+    assert.deepEqual(report.results.map(({ status }) => status), ["claimed", "automatic"]);
+    assert.equal(runs.find((item) => item.status)?.status, "already-run");
+    assert.equal(visits, 2);
+    assert.equal(summary.trial.active, true);
+    assert.deepEqual(summary.today, report);
+  } finally {
+    await reader.cancel();
+  }
+});

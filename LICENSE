@@ -1,0 +1,59 @@
+AI 额度工作台许可 v1.0
+（保留署名 · 禁止商用转售 / Attribution Required, No Commercial Resale）
+
+Copyright (c) 2026 zhyxing. All rights reserved.
+
+联系 / Contact：https://github.com/wochixiaodingdang-cmd
+
+---
+
+## 一、授权范围
+
+在遵守本许可全部条款的前提下，你可以免费：
+
+1. 在个人设备上安装、运行本项目，用于自己账号的额度核对与领取；
+2. 复制本项目，并向他人分发**未经修改的完整包**（含本许可与 NOTICE）；
+3. 为自用而修改本项目（包括改平台规则、改脚本、改文案）。
+
+## 二、必须遵守的义务
+
+1. 任何复制、分发、修改，都必须完整保留本许可全文、`NOTICE` 文件与全部版权声明，不得删除、隐藏或改写作者署名与项目名称。
+2. 分发修改版时，必须显著标注「基于 AI 额度工作台（作者 zhyxing）修改」，并说明修改内容与日期。
+3. 分发时必须随附本许可，让接收方同样受本许可约束。
+
+## 三、禁止事项
+
+未经作者事先书面许可，不得：
+
+1. **商业使用**：出售、出租、按次或按订阅收费、作为付费课程/付费社群/付费软件的赠品或组成部分、以本项目代客有偿领取额度、或以本项目为基础提供收费服务；
+2. 去除、遮挡、替换作者署名或版权声明，或改头换面后声称由自己原创；
+3. 单独抽取本项目的代码、规则表、脚本或文档，用于商业产品或与本项目构成竞争的产品；
+4. 以作者名义为任何产品、服务或观点作背书。
+
+## 四、商业授权
+
+需要商业使用时，请通过上述 GitHub 联系方式申请单独的商业许可。作者保留授予或不授予的权利。
+
+## 五、免责声明
+
+本项目按「现状」提供，不提供任何明示或默示担保，包括但不限于适用性、无错误、不中断、不违反第三方条款。
+
+本项目通过模拟用户在官方页面上的人工操作来读取状态和点击官方按钮，**不修改任何官方程序**。各平台的服务条款、活动规则、积分政策由平台单方解释和变更；使用者应自行确认自己的使用方式是否符合平台规则与所在地法律，并自行承担账号、积分、封禁、数据等全部风险。作者不对因使用本项目造成的任何直接或间接损失负责。
+
+## 六、终止
+
+违反本许可任一条款，授权立即自动终止。终止后应停止使用并删除全部副本及衍生版本。
+
+## 七、适用法律
+
+本许可适用中华人民共和国法律。条款部分无效不影响其余条款的效力。
+
+---
+
+# English Summary (not a substitute for the Chinese terms above)
+
+You may use, copy and redistribute this project **unmodified and in full**, and modify it for your own use, provided you keep this license, the `NOTICE` file and all attribution intact, and clearly mark any modified version as derived from "AI 额度工作台 by zhyxing".
+
+You may **not** sell it, charge for it, bundle it into a paid product or service, offer paid claiming services based on it, strip the attribution, or claim it as your own work. Commercial use requires a separate written license from the author.
+
+Provided "as is", without warranty of any kind. You are responsible for complying with each platform's terms of service and with applicable law.
