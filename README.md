@@ -4,13 +4,17 @@
 
 **[下载完整安装包 →](https://github.com/wochixiaodingdang-cmd/ai-credit-collector-free/releases/latest)**　·　[首次使用](QUICKSTART.md)　·　[豆包 / WorkBuddy / DeepSeek Harness](references/hosts.md)　·　[许可](LICENSE)
 
-> 基于 AI 额度工作台（作者 zhyxing）修改 · 2026-12-13 · v0.7.0-beta.9。源码公开，个人免费使用，禁止商用。修改内容见 [变更记录](references/changes.md)。
+> 基于 AI 额度工作台（作者 zhyxing）修改 · 2026-12-14 · v0.7.0-beta.10。源码公开，个人免费使用，禁止商用。修改内容见 [变更记录](references/changes.md)。
+
+### Windows 定时领取更新
+
+本版修复开机后 PowerShell 一直停在准备阶段的问题。现在可看到当前批次、等待时间和每家平台的领取结果。结果保留 10 秒后窗口自动关闭。在文件资源管理器地址栏输入 `%LOCALAPPDATA%\AI Credit Collector`，打开 `最近一次自动领取.txt` 即可回看。已有定时任务请参阅[升级步骤](RELEASE.md#已在使用定时任务)。
 
 ![使用演示数据呈现的 AI 额度工作台](preview.jpg)
 
 ## 第一次用，先选一个平台
 
-1. 前往 [Releases](https://github.com/wochixiaodingdang-cmd/ai-credit-collector-free/releases/latest)，展开 **Assets**，下载文件名含 **完整安装包** 的 ZIP。GitHub 自动生成的 Source code 和轻量 Skill 都不包含完整运行环境。
+1. 前往 [Releases](https://github.com/wochixiaodingdang-cmd/ai-credit-collector-free/releases/latest)，展开 **Assets**，下载文件名以 `ai-credit-collector-full-` 开头的 ZIP。GitHub 自动生成的 Source code 和轻量 Skill 都不包含完整运行环境。
 2. 在 Windows 10 / 11 x64 上完整解压。进入 `assets/workbench`，双击 `Start-Windows.cmd`。启动器会查找 Ego Lite，未安装时会下载并检查安装程序签名。首次引导与各站登录由本人完成。
 3. 在面板取消全选，只勾一个常用平台。点「核对今日额度」，确认授权范围。官方页面显示可领时，再点「一键领取」并确认。
 4. 在「领取记录」里看本次结果和官方依据。金额未知时保留空值。显示「未确认到账」时，先去官方明细复核，避免重复提交。
@@ -46,7 +50,7 @@ node panel/server.mjs
 
 ## 验证记录
 
-2026 年 12 月 13 日 Windows 测试中，55 项 Node 测试和两套客户端样例通过。实测选定的 10 个平台当天均能确认已领或自动到账，9 个有数额，1 个仅有已领状态。实测没有覆盖所有平台从未领取到新到账的全过程。面板图片使用演示数据。
+2026 年 12 月 14 日，Windows 下 56 项 Node 测试和两组客户端模拟回执通过。已验证工作台关闭和已打开时的定时启动、结果保存和自动退出。测试结果不代表所有平台均能到账。面板图片使用演示数据。
 
 ## 许可与反馈
 

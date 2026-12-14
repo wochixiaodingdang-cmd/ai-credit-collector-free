@@ -1,6 +1,6 @@
 # 快速上手 · Windows
 
-基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.9 · 2026-12-13
+基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.10 · 2026-12-14
 
 [豆包、WorkBuddy、DeepSeek Harness 共用入口](references/hosts.md)
 
@@ -82,7 +82,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install-schedule.ps1 -Time
 - 它注册一个每天 09:30 的计划任务 `AI Credit Collector Daily`，用**当前用户、仅登录时运行**（UI Automation 必须有解锁的桌面）。
 - 到点没开机 / 没登录不会丢：任务设了「错过就在可用时补跑」，你登录后会自动补一次。
 - 想换时间就带新时间再跑一次；不想要了就加 `-Uninstall`。
-- 运行日志在本机数据目录的 scheduled.log。日志中的 exit code 0 表示命令正常结束。核对 verified、各平台结果和 skipped 才能判断是否到账。
+- 窗口会显示进度和逐项结果，10 秒后自动关闭。默认在 `%LOCALAPPDATA%\AI Credit Collector` 查看 `最近一次自动领取.txt` 和历史日志 `scheduled.log`。退出码 0 只表示程序正常结束，到账情况以逐项结果为准。
 
 **C 的前置条件**：定时任务只按你事先授权的日期范围领取。第一次用之前，先让豆包执行一次授权（把日期换成你想要的区间）：
 
@@ -90,7 +90,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install-schedule.ps1 -Time
 .\vendor\node\win-x64\node.exe panel\daily.mjs authorize --ids=workbuddy,lobsterai,monkeycode --from=2026-12-12 --through=2027-01-11 --approved
 ```
 
-没授权时定时任务会直接退出并输出 `outside-approved-dates`，不会乱点任何东西。
+没有有效授权时，任务会提示跳过，不访问领取页面。
 
 ---
 

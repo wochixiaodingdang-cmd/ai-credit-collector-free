@@ -80,14 +80,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\start-windows.ps1 -Check
 先通过 `authorize` 完成授权配置，再任选一个调度来源执行 `node panel/daily.mjs scheduled`。如果电脑的系统时区不是北京时间，在设置时间前换算成当地时间；授权日期和回执仍按北京时间计算。保留已登录的桌面会话和 Ego 浏览器。
 
 - **包内脚本（推荐）**。在工作台目录运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\install-schedule.ps1 -Time 09:30`。它注册以当前用户交互会话运行的计划任务，动作是 `run-daily.ps1`：先确保面板和 Ego 就绪，再执行 `daily.mjs scheduled`，输出追加到数据目录的 `scheduled.log`。任务开启「错过就在可用时补跑」。换时间用同一命令带新 `-Time`，删除加 `-Uninstall`。
-- **Windows 任务计划程序（手工）**。新建任务，选择「只在用户登录时运行」。先运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-windows.ps1 -NoOpen`，再用包内 `node.exe` 的绝对路径执行 `panel/daily.mjs scheduled`。两步的工作目录都填解压后的工作台目录。任务与 Ego 使用同一个 Windows 用户会话。[Microsoft 任务计划程序](https://learn.microsoft.com/en-us/windows/win32/taskschd/what-s-new-in-task-scheduler)
-- **助手自带的定时**。任何能在本机执行命令的助手（豆包、WorkBuddy、Codex 等）都可以用它自己的定时/自动化功能，按上一条的两步命令配置；工作目录、用户会话和 `--port` 必须与手动运行一致。
+- **Windows 任务计划程序（手工）**。选择「只在用户登录时运行」，程序为 `powershell.exe`，参数为 `-NoLogo -NoProfile -ExecutionPolicy Bypass -File "工作台绝对路径\run-daily.ps1"`，将占位路径换为实际目录，并填入「起始于」。脚本按需启动临时服务，无需额外启动常驻面板。
+- **助手自带的定时**。任何能在本机执行命令的助手（豆包、WorkBuddy、Codex 等）都可以用它自己的定时/自动化功能，Windows 下按上一条调用同一个脚本；工作目录和用户会话应与手动运行一致。指定端口时 PowerShell 用 `-Port`，Node CLI 用 `--port`。
 
 使用 `node panel/daily.mjs status` 查看记录。连续自然日的实测需要同时看到定时实际触发和官方回执。Windows 首次验收建议先用一个只读站点核对，然后测试一次明确的免费签到、重启后复用会话和隔日定时。在 macOS 测试 WorkBuddy 和网易有道龙虾时分别记录可访问性、登录和回执情况。
 
-## v0.7.0-beta.9
+## v0.7.0-beta.10
 
-基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.9 · 2026-12-13
+基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.10 · 2026-12-14
 
 默认优先 4373，遇到旧版工作台时自动尝试 4374。以启动器实际返回地址为准。显式指定端口时，服务版本不一致会报错。不要并行操作共用数据的两个版本。
 

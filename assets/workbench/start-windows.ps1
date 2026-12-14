@@ -1,7 +1,8 @@
-param(
+﻿param(
     [ValidateRange(1,65535)][int]$Port = 4373,
     [switch]$Check,
-    [switch]$NoOpen
+    [switch]$NoOpen,
+    [switch]$PrepareDaily
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSHOME 'Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1') -ErrorAction Stop
@@ -84,6 +85,7 @@ if ($Check) {
     } | ConvertTo-Json -Depth 4 -Compress
     exit
 }
+if ($PrepareDaily -and -not $ego) { throw '未检测到 Ego Lite，请先手动打开工作台完成安装。' }
 if (-not $ego) {
     $config = Get-Content -Raw -LiteralPath (Join-Path $root 'bootstrap\ego.json') | ConvertFrom-Json
     $installer = Join-Path ([IO.Path]::GetTempPath()) ('egolite-' + [Guid]::NewGuid() + '.exe')
@@ -111,6 +113,7 @@ $env:EGO_BROWSER_BIN = $ego
 if (-not $env:CREDIT_DATA_DIR) {
     $env:CREDIT_DATA_DIR = Join-Path $env:LOCALAPPDATA 'AI Credit Collector'
 }
+if ($PrepareDaily) { return }
 $launch = Join-Path $root 'bootstrap\launch.mjs'
 if ($PSBoundParameters.ContainsKey('Port')) { $address = & $node $launch "$Port" }
 else { $address = & $node $launch }

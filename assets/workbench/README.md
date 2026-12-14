@@ -1,6 +1,6 @@
 # AI 额度工作台
 
-当前版本 v0.7.0-beta.9（2026-12-13），本版修复与验证结果见 Skill 的 [变更记录](skills/ai-credit-collector/references/changes.md)。
+当前版本 v0.7.0-beta.10（2026-12-14），本版修复与验证结果见 Skill 的 [变更记录](skills/ai-credit-collector/references/changes.md)。
 
 这是本地运行的免费额度工作台和通用 Skill。首次连接时在 Ego 的平台官网完成登录，后续使用同一个有效浏览器会话。面板按北京时间记录每日领取结果。
 
@@ -42,9 +42,9 @@ Windows 会用辅助功能参数启动需要的客户端。已运行的客户端
 - 在 PowerShell 运行 `test/windows-reward.test.ps1` 验证两款 Windows 客户端的模拟领取逻辑。
 - 在 macOS 上可用 `xcrun swiftc panel/native/workbuddy-matching.swift panel/native/client-profiles.swift test/workbuddy-matching-test.swift -o /tmp/workbuddy-matching-test && /tmp/workbuddy-matching-test` 测试构造的控件结构。
 
-## v0.7.0-beta.9
+## v0.7.0-beta.10
 
-基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.9 · 2026-12-13
+基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.10 · 2026-12-14
 
 默认优先 4373，遇到旧版工作台时自动尝试 4374。以启动器实际返回地址为准。显式指定端口时，服务版本不一致会报错。不要并行操作共用数据的两个版本。
 

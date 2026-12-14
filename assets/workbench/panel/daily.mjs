@@ -88,7 +88,8 @@ export async function readDailyStatus(directory, day) {
   return { trial, today };
 }
 
-async function panelAccess(port) {
+let temporaryPanel;
+async function panelAccess(port, temporary = false) {
   const origin = "http://127.0.0.1:" + port;
   const session = async () => {
     const response = await fetch(origin + "/api/session", { redirect: "error", signal: AbortSignal.timeout(2000) });
@@ -101,15 +102,27 @@ async function panelAccess(port) {
   try { key = await session(); }
   catch (error) {
     if (error.cause?.code !== "ECONNREFUSED") throw error;
-    const env = { ...process.env, CREDIT_DATA_DIR: dataDir };
-    const installed = join(homedir(), ".local", "bin", "ego-browser");
-    try { await access(installed); env.EGO_BROWSER_BIN ||= installed; } catch { /* Use the configured PATH. */ }
-    const child = spawn(process.execPath, [serverPath, "--port", String(port)], { detached: true, windowsHide: true, stdio: "ignore", env });
-    child.unref();
-    for (let attempt = 0; attempt < 16; attempt++) {
-      await delay(250);
-      try { key = await session(); break; }
-      catch (retry) { if (retry.cause?.code !== "ECONNREFUSED") throw retry; }
+    if (temporary) {
+      // Windows PowerShell may wait for a detached descendant indefinitely.
+      // Own only a panel created by this batch, never one already running.
+      const { createPanel } = await import("./server.mjs");
+      temporaryPanel = createPanel({ dataDir });
+      await new Promise((resolve, reject) => {
+        temporaryPanel.once("error", reject);
+        temporaryPanel.listen(port, "127.0.0.1", resolve);
+      });
+      key = await session();
+    } else {
+      const env = { ...process.env, CREDIT_DATA_DIR: dataDir };
+      const installed = join(homedir(), ".local", "bin", "ego-browser");
+      try { await access(installed); env.EGO_BROWSER_BIN ||= installed; } catch { /* Use the configured PATH. */ }
+      const child = spawn(process.execPath, [serverPath, "--port", String(port)], { detached: true, windowsHide: true, stdio: "ignore", env });
+      child.unref();
+      for (let attempt = 0; attempt < 16; attempt++) {
+        await delay(250);
+        try { key = await session(); break; }
+        catch (retry) { if (retry.cause?.code !== "ECONNREFUSED") throw retry; }
+      }
     }
     if (!key) throw new Error("本机工作台未能启动。");
   }
@@ -177,7 +190,8 @@ async function main([command = "plan", ...args]) {
     selected = permission.ids.filter((id) => supportedOnHost(byId.get(id)));
     if (!selected.length) return console.log(JSON.stringify({ day, status: "no-supported-platforms" }));
   }
-  const { send, notify } = await panelAccess(await resolvePort(arg("--port")));
+  const progress = scheduled && process.env.CREDIT_DAILY_PROGRESS === "1";
+  const { send, notify } = await panelAccess(await resolvePort(arg("--port")), scheduled && process.platform === "win32");
   const directory = join(dataDir, "daily-runs");
   const reportPath = join(directory, day + ".json");
   await mkdir(directory, { recursive: true, mode: 0o700 });
@@ -189,11 +203,20 @@ async function main([command = "plan", ...args]) {
       return console.log(JSON.stringify({ day, status: "already-run" }));
     }
   }
-  const report = await runDaily({ ids: selected, send, day });
+  const report = await runDaily({ ids: selected, day, send: (batch) => {
+    if (progress) console.log(">> 正在处理 " + batch.ids.map((id) => byId.get(id).name).join("、"));
+    return send(batch);
+  } });
   const temporary = reportPath + "." + process.pid;
   await writeFile(temporary, JSON.stringify(report) + "\n", { mode: 0o600, flag: "wx" });
   await rename(temporary, reportPath);
   await notify().catch(() => {}); // A failed notification does not invalidate the saved report.
+  if (progress) {
+    for (const row of report.results) {
+      const { name, unit } = byId.get(row.id);
+      Object.assign(row, { name, unit });
+    }
+  }
   console.log(JSON.stringify(report));
   if (report.results.every((result) => ["runner-error", "busy", "unavailable"].includes(result.status))) {
     process.exitCode = 2;
@@ -201,5 +224,12 @@ async function main([command = "plan", ...args]) {
 }
 
 if (isMain(import.meta.url)) {
-  main(process.argv.slice(2)).catch((error) => { console.error(error.message); process.exitCode = 1; });
+  main(process.argv.slice(2))
+    .catch((error) => { console.error(error.message); process.exitCode = 1; })
+    .finally(() => {
+      if (temporaryPanel?.listening) {
+        temporaryPanel.close();
+        temporaryPanel.closeAllConnections();
+      }
+    });
 }

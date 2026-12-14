@@ -149,3 +149,37 @@ test("the scheduled CLI does not contact providers before approval or run a dupl
     await reader.cancel();
   }
 });
+
+test("Windows scheduled cold start releases its panel and preserves the daily guard",
+  { skip: process.platform !== "win32", timeout: 25000 }, async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "credit-cold-test-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const current = beijingDay();
+    await writeFile(join(dir, "daily-approval.json"), JSON.stringify({
+      version: 1, from: current, through: current, ids: ["wps"],
+    }));
+    await writeFile(join(dir, "records.json"), JSON.stringify({
+      pending: [], accounts: {}, records: [{ day: current, id: "wps", status: "already", amount: 12 }],
+    }));
+    const probe = createPanel({ dataDir: dir });
+    probe.listen(0, "127.0.0.1");
+    await once(probe, "listening");
+    const port = probe.address().port;
+    await new Promise((resolve) => probe.close(resolve));
+    const run = async () => {
+      const result = await execute(process.execPath,
+        [fileURLToPath(new URL("../panel/daily.mjs", import.meta.url)), "scheduled", "--port=" + port], {
+          timeout: 9000, windowsHide: true,
+          env: { ...process.env, CREDIT_DATA_DIR: dir, EGO_BROWSER_BIN: join(dir, "no-browser.exe"), CREDIT_DAILY_PROGRESS: "1" },
+        });
+      await assert.rejects(fetch("http://127.0.0.1:" + port + "/api/session", { signal: AbortSignal.timeout(1500) }),
+        (error) => error.cause?.code === "ECONNREFUSED");
+      return result.stdout.trim().split(/\r?\n/);
+    };
+    const lines = await run();
+    assert.match(lines[0], /^>> .*WPS/);
+    const receipt = JSON.parse(lines.at(-1)).results[0];
+    assert.equal(receipt.status, "already");
+    assert.equal(receipt.amount, 12);
+    assert.equal(JSON.parse((await run()).at(-1)).status, "already-run");
+  });
