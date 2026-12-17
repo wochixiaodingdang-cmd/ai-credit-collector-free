@@ -6,6 +6,7 @@
   <title>AI 额度工作台</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
+  <script src="/news.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -33,9 +34,12 @@
       <div><span class="metric-label"><i class="dot accent"></i>今日有到账记录</span><strong id="received-count">0</strong></div>
     </section>
     <div id="notice" class="notice" role="status" hidden></div>
-    <section id="daily" class="handoff" aria-labelledby="daily-title" hidden>
+    <section id="daily" class="handoff" aria-labelledby="daily-title">
       <div><strong id="daily-title">每日自动领取</strong><p id="daily-status"></p><p id="daily-results"></p></div>
-      <button id="daily-login" class="button secondary" type="button" hidden>集中登录与验证</button>
+      <div class="handoff-actions">
+        <button id="daily-login" class="button secondary" type="button" hidden>集中登录与验证</button>
+        <button id="edit-schedule" type="button" class="button secondary">自动领取设置</button>
+      </div>
     </section>
     <section id="pending" class="handoff" aria-label="等待登录" hidden>
       <div><strong>Ego 已打开平台官网</strong><p id="pending-label"></p></div>
@@ -44,6 +48,35 @@
         <button id="resume-confirm" class="button primary" type="button">我已登录，返回工作台</button>
       </div>
     </section>
+    <section hidden id="brief" aria-label="每日一则 AI 新闻">
+    <div class="newsline">
+    <svg viewBox="0 0 128 95" preserveAspectRatio="xMidYMid slice" class="illus" aria-hidden="true">
+    <defs><pattern id="newsgrid" x="0" y="0" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M0 11H11V0" fill="none" stroke="#97d6ce" stroke-width="1"/></pattern><filter id="shadow"><feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#16366c" flood-opacity=".22"/></filter></defs>
+    <path fill="#d8f5f0" d="M0 0h128v95H0z"/><path fill="url(#newsgrid)" d="M0 0h128v95H0z"/>
+    <circle cx="32" cy="77" r="48" fill="#89e2c7"/>
+    <g transform="rotate(-12 62 53)" filter="url(#shadow)">
+    <rect x="20" y="14" width="74" height="92" rx="4" fill="#243363"/>
+    <rect x="24" y="10" width="74" height="92" rx="4" fill="#fdfdf8" stroke="#192e60" stroke-width="1.4"/>
+    <path d="M32 19H90M32 41H90" stroke="#23365b" stroke-width="1.6"/>
+    <text x="32" y="36" font-family="Georgia,serif" font-weight="bold" font-size="16" letter-spacing="-.5" fill="#1a3057">AI Daily</text>
+    <rect x="32" y="47" width="27" height="24" fill="#554bc0" rx="2"/>
+    <path d="M35 63l7-6 5 3 9-9m-6 0h6v6" stroke="#f1f7f7" stroke-width="2" fill="none"/>
+    <path stroke="#405577" stroke-width="2" d="M64 49H90M64 54H90M64 59H87M64 64H90M64 69H80M32 77H88M32 82H76M32 87H90"/></g>
+    <circle cx="96" cy="69" r="20" fill="#086e68" stroke="#d2ffee" stroke-width="2"/>
+    <path d="M96 54Q97 68 111 69Q97 70 96 84Q95 70 81 69Q95 68 96 54" fill="#dbfff0"/>
+    <path d="M106 8v12m-6-6h12" stroke="#148678" stroke-width="2.3" stroke-linecap="round"/></svg>
+    <div class="col">
+      <div class="meta"><span class="series">每日一则 AI 新闻</span><span class="category"></span><span class="source"></span></div>
+      <h3></h3><p id="news-summary"></p>
+    </div>
+    <button type="button" id="more" class="more" aria-expanded="false" aria-controls="extra"><span id="moreText">看影响</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" id="dismiss" aria-label="收起本期新闻" title="收起本期新闻">×</button></div>
+    <div id="extra" hidden><p><strong>使用建议　</strong><span id="news-impact"></span></p>
+      <div class="sources"><a id="news-link" target="_blank" rel="noopener noreferrer">查看官方原文 ↗</a><span id="news-date"></span></div>
+    </div>
+    </section>
+    <div id="quiet" hidden>本期新闻已收起<button id="undo" type="button">重新展开</button></div>
+
     <section id="accounts" aria-labelledby="accounts-title">
       <div class="section-heading">
         <div><h2 id="accounts-title">平台账户</h2><p>勾选要处理的平台。官网沿用 Ego 登录，客户端沿用各自的登录。</p></div>
@@ -72,8 +105,37 @@
         </table>
       </div>
     </section>
-    <footer>登录由 Ego 浏览器和官方客户端管理。</footer>
+    <footer>登录由 Ego 浏览器和官方客户端管理。<label id="news-setting"><input type="checkbox" disabled id="news-toggle"> 显示每日 AI 新闻 <span id="news-status" role="status"></span></label></footer>
   </main>
+  <dialog id="schedule" aria-labelledby="schedule-title">
+    <form id="schedule-form">
+      <h2 id="schedule-title">自动领取设置</h2>
+      <p class="schedule-sub">授权本机按已设定的时间核对并领取每日免费权益。保存后从下次定时运行生效。</p>
+      <fieldset>
+        <legend>授权期限 <small>按北京时间计算</small></legend>
+        <div class="period-options">
+          <label><input type="radio" name="period" value="fixed" checked>指定结束日期</label>
+          <label><input type="radio" name="period" value="unlimited" id="no-expiry">长期有效</label>
+        </div>
+        <div class="period-dates">
+          <label>开始日期<input id="schedule-from" type="date" required></label>
+          <label id="end-label">结束日期（含当天）<input id="schedule-through" type="date" required></label>
+          <span id="no-expiry-note" hidden>不会自动到期<br>可随时在这里关闭授权</span>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>授权平台 <small id="scope-count"></small></legend>
+        <div id="scope-list"></div>
+      </fieldset>
+      <p class="schedule-sub">使用当前登录的账号，结果保存在本机。此处只管理授权，运行时间由系统计划任务或助手设置。</p>
+      <p id="schedule-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="disable-schedule" type="button">关闭授权</button>
+        <button id="schedule-cancel" class="button secondary" type="button">取消</button>
+        <button id="schedule-save" class="button primary" type="submit">确认授权</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="confirm" aria-labelledby="confirm-title">
     <form method="dialog">
       <h2 id="confirm-title"></h2>

@@ -1,6 +1,6 @@
 # AI 额度工作台
 
-当前版本 v0.7.0-beta.10（2026-12-14），本版修复与验证结果见 Skill 的 [变更记录](skills/ai-credit-collector/references/changes.md)。
+当前版本 v0.7.0-beta.12（2026-12-17），本版修复与验证结果见 Skill 的 [变更记录](skills/ai-credit-collector/references/changes.md)。
 
 这是本地运行的免费额度工作台和通用 Skill。首次连接时在 Ego 的平台官网完成登录，后续使用同一个有效浏览器会话。面板按北京时间记录每日领取结果。
 
@@ -42,9 +42,20 @@ Windows 会用辅助功能参数启动需要的客户端。已运行的客户端
 - 在 PowerShell 运行 `test/windows-reward.test.ps1` 验证两款 Windows 客户端的模拟领取逻辑。
 - 在 macOS 上可用 `xcrun swiftc panel/native/workbuddy-matching.swift panel/native/client-profiles.swift test/workbuddy-matching-test.swift -o /tmp/workbuddy-matching-test && /tmp/workbuddy-matching-test` 测试构造的控件结构。
 
-## v0.7.0-beta.10
+## v0.7.0-beta.12 · 2026-12-17
 
-基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.10 · 2026-12-14
+基于 AI 额度工作台（作者 zhyxing）修改。
+
+- 首页新增「每日一则 AI 新闻」，优先选取额度、计费和服务变动。点「看影响」阅读建议和官方原文。右上角可收起本期，页脚可关闭新闻并停止后续更新。
+- [GitHub Actions](https://github.com/wochixiaodingdang-cmd/ai-credit-collector-free/actions/workflows/daily-news.yml) 按北京时间 08:17 采集，12:17、17:17 补采。当天没有合适的消息就保留上一期。摘要与建议由规则整理，实际变更以官方公告为准。
+- 打开工作台会在后台读取公开新闻文件，优先 GitHub Raw，遇到故障时尝试 jsDelivr 和 GitHub API。新闻服务不上传账号、余额、授权或领取记录。网络服务可看到常规请求信息，例如 IP 地址。
+- 当天内容已同步就直接读取缓存。无法更新时保留上期或安装包附带的首期，标注选读日期，打开页面期间约一小时后再试。定时领取和新闻采集各自独立，无需更改领取授权或本机计划任务。
+
+## v0.7.0-beta.11
+
+在首页「每日自动领取」旁打开「自动领取设置」，选择平台和开始日期。选择「指定结束日期」时包含结束当天，首次默认 7 天。选择「长期有效」并点「确认长期授权」后，一直有效到手动关闭或修改。 保存授权不会立即领取，也不会创建或更改系统定时任务。已有定时任务无需重装。运行时间仍由系统或本机助手管理。换账号后请重新确认授权范围。
+
+基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.11 · 2026-12-17
 
 默认优先 4373，遇到旧版工作台时自动尝试 4374。以启动器实际返回地址为准。显式指定端口时，服务版本不一致会报错。不要并行操作共用数据的两个版本。
 

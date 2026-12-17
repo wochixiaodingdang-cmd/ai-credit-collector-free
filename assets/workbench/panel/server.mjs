@@ -4,13 +4,14 @@ import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { balanceSnapshot, expiryRules } from "./balances.mjs";
-import { readDailyStatus } from "./daily.mjs";
+import { readDailyStatus, saveApproval } from "./daily.mjs";
 import { isMain, workbenchDataDir } from "./entrypoint.mjs";
 import { runWorkBuddy } from "./native-workbuddy.mjs";
 import { runWindowsClient } from "./windows-client.mjs";
 import { beijingDay, byId, platformForDay, platforms, rewardCycle, servicePaused, supportedOnHost } from "./platforms.mjs";
 
 const defaultDataDir = workbenchDataDir();
+import { createNews } from "./news.mjs";
 import { release } from "./session.mjs";
 const flagMatch = /^(claimed|already|automatic)$/;
 const accepted = new Set([
@@ -18,6 +19,7 @@ const accepted = new Set([
 ]);
 const publicFiles = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
+  ["/news.js", ["news.js", "application/javascript; charset=utf-8"]],
   ["/app.js", ["app.js", "application/javascript; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
 ]);
@@ -140,6 +142,7 @@ export function createPanel({
   desktopRunner = process.platform === "win32" ? runWindowsClient : runWorkBuddy,
   clock = () => new Date(),
 } = {}) {
+  const news = createNews({dataDir,clock});
   const key = randomBytes(32).toString("hex");
   const statePath = join(dataDir, "records.json");
   const evidenceDir = join(dataDir, "evidence");
@@ -469,6 +472,19 @@ export function createPanel({
           balances: Object.fromEntries(Object.entries(state.balances).filter(([id, snapshot]) =>
             byId.has(id) && snapshot.binding === state.accounts[id]?.binding)),
           records: state.records.filter(({ id }) => byId.has(id)) });
+      } else if (request.method === "GET" && pathname === "/api/news") {
+        json(200, await news.status());
+      } else if (request.method === "POST" && pathname === "/api/news") {
+        if (!authorized() || !/^application\/json(?:;|$)/i.test(request.headers["content-type"] || "")) {
+          return json(403, { error: "请从本机面板发起操作。" });
+        }
+        const body = await getBody(request);
+        if (typeof body?.enabled === "boolean") {
+          await news.configure(body.enabled);
+          return json(200, await news.status());
+        }
+        if (body?.refresh !== true) return json(400, {error:"新闻选项无效。"});
+        json(200, await news.refresh());
       } else if (request.method === "GET" && pathname === "/api/session") {
         json(200, { service: "credit-collector", release, key });
       } else if (request.method === "GET" && pathname === "/api/daily") {
@@ -478,6 +494,20 @@ export function createPanel({
         response.write(": connected\n\n");
         updates.add(response);
         response.once("close", () => updates.delete(response));
+      } else if (request.method === "POST" && pathname === "/api/daily/approval") {
+        if (!authorized() || !/^application\/json(?:;|$)/i.test(request.headers["content-type"] || "")) {
+          return json(403, { error: "请从本机面板发起操作。" });
+        }
+        if (busy) return json(409, { error: "工作台正在执行操作，请稍后再保存。" });
+        busy = true;
+        try {
+          await saveApproval(dataDir, await getBody(request), { checkRevision: true, day: beijingDay(clock()) });
+          json(200, { saved: true });
+          notifyChange("daily");
+        } catch (error) {
+          json(400, { error: error.code || error instanceof SyntaxError ? "保存失败，请检查本机授权文件。" : error.message });
+        } finally { busy = false; }
+
       } else if (request.method === "POST" && pathname === "/api/daily/refresh") {
         if (!authorized()) return json(403, { error: "请从本机面板发起操作。" });
         notifyChange("daily");

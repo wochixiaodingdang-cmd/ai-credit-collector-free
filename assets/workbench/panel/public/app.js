@@ -10,6 +10,7 @@ const labels = {
 const confirmed = new Set(["claimed", "already", "automatic"]);
 const describeReceipt = (row) => [row?.detail, row?.review?.detail && "最近复核：" + row.review.detail].filter(Boolean).join(" ");
 const dailyIssues = {
+  unknown: "未确认", unconfirmed: "待核对", "runner-error": "执行异常", busy: "工作台忙", ready: "可领取",
   login: "需登录", verify: "需验证", permission: "需系统授权", handoff: "等待网页登录完成",
   unavailable: "客户端未就绪", "client-unavailable": "未在标准位置找到客户端",
   paused: "官方服务暂停",
@@ -52,14 +53,105 @@ async function readState() {
   initialized = true;
 }
 
+let scheduleRevision;
+let savingSchedule = false;
+const scopeInputs = () => [...$("scope-list").querySelectorAll("input:checked")];
+
+function updateScheduleForm() {
+  const unlimited = $("no-expiry").checked;
+  $("end-label").hidden = unlimited;
+  $("schedule-through").disabled = unlimited;
+  $("schedule-through").min = [$("schedule-from").value, state.day].sort().at(-1);
+  $("no-expiry-note").hidden = !unlimited;
+  $("scope-count").textContent = "已选 " + scopeInputs().length + " 家";
+  $("schedule-save").textContent = unlimited ? "确认长期授权" : "确认授权";
+  $("schedule-error").hidden = true;
+}
+
+async function openSchedule() {
+  if (!state || $("schedule").open) return;
+  $("edit-schedule").disabled = true;
+  try {
+    const response = await fetch("/api/daily", { cache: "no-store" });
+    if (!response.ok) throw new Error("暂时无法读取定时授权，请检查本机数据目录。");
+    const { trial, revision } = await response.json();
+    if (!revision) throw new Error("请先重启新版工作台。");
+    scheduleRevision = revision;
+    const today = state.day;
+    const expired = trial && !trial.unlimited && trial.through < today;
+    const start = trial && !expired ? trial.from : today;
+    const end = new Date([today, start].sort().at(-1) + "T00:00:00Z");
+    end.setUTCDate(end.getUTCDate() + 6);
+    $("schedule-from").value = start;
+    $("schedule-through").value = trial?.through && !expired ? trial.through : end.toISOString().slice(0, 10);
+    $("schedule-form").elements.period.value = trial?.unlimited ? "unlimited" : "fixed";
+    $("disable-schedule").hidden = !trial;
+    $("scope-list").replaceChildren();
+    for (const item of state.platforms.filter(selectable)) {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = item.id;
+      input.checked = trial?.ids.includes(item.id) ?? false;
+      label.append(input, item.name);
+      $("scope-list").append(label);
+    }
+    updateScheduleForm();
+    $("schedule").showModal();
+    $("schedule").scrollTop = 0;
+  } catch (error) { message(error.message, true); }
+  finally { $("edit-schedule").disabled = false; }
+}
+
+async function saveSchedule(off) {
+  if (savingSchedule) return;
+  const ids = scopeInputs().map((input) => input.value);
+  const unlimited = $("no-expiry").checked;
+  const data = off ? { duration: "off" } : {
+    duration: unlimited ? "unlimited" : "fixed", ids,
+    from: $("schedule-from").value, through: unlimited ? null : $("schedule-through").value,
+  };
+  if (off && !window.confirm("关闭自动领取授权？下次定时任务将跳过领取。已有记录会保留，正在执行的任务不受影响。")) return;
+  try {
+    if (!off && !ids.length) throw new Error("请至少选择一个授权平台。");
+    savingSchedule = true;
+    for (const button of $("schedule-form").querySelectorAll("button")) button.disabled = true;
+    const response = await fetch("/api/daily/approval", {
+      method: "POST", headers: { "Content-Type": "application/json", "X-Panel-Key": state.key },
+      body: JSON.stringify({ ...data, approved: true, revision: scheduleRevision }),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.saved) throw new Error(result.error || "设置未能保存。");
+    $("schedule").close();
+    message(off ? "已关闭自动领取授权。历史记录已保留。" : "已保存授权。下次定时任务将按新设置执行。");
+    await readDaily();
+  } catch (error) {
+    $("schedule-error").textContent = error.message;
+    $("schedule-error").hidden = false;
+  } finally {
+    savingSchedule = false;
+    for (const button of $("schedule-form").querySelectorAll("button")) button.disabled = false;
+  }
+}
+
+$("edit-schedule").addEventListener("click", openSchedule);
+$("schedule-cancel").addEventListener("click", () => $("schedule").close());
+$("schedule").addEventListener("cancel", (event) => { if (savingSchedule) event.preventDefault(); });
+$("schedule-form").addEventListener("input", updateScheduleForm);
+$("schedule-form").addEventListener("submit", (event) => { event.preventDefault(); saveSchedule(false); });
+$("disable-schedule").addEventListener("click", () => saveSchedule(true));
+
+
 async function readDaily() {
   try {
     const response = await fetch("/api/daily");
     if (!response.ok) return;
     const { trial, today } = await response.json();
-    $("daily").hidden = !trial && !today;
+    const status = !trial ? "未授权" : trial.active ? "授权中" : trial.from > state.day ? "尚未生效" : "已到期";
     $("daily-status").textContent = trial ?
-      "北京时间 09:30 · " + trial.from + " 至 " + trial.through + " · " + trial.count + " 个平台" : "";
+      status + " · " + trial.count + " 个平台 · " + trial.from +
+      (trial.unlimited ? " 起长期有效，直到手动关闭" : " 至 " + trial.through + "（含当天）") :
+      "未授权 · 可选择平台和期限，运行时间由系统计划任务或助手设置。";
     if (today?.results) {
       const received = today.results.filter(({ status }) => confirmed.has(status)).length;
       const issues = today.results.filter(({ status }) => dailyIssues[status]).map(({ id, status }) =>

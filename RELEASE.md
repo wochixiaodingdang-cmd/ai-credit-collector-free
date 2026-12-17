@@ -8,19 +8,25 @@
 | 联系 | https://github.com/wochixiaodingdang-cmd |
 | 许可 | [LICENSE](LICENSE) — 保留署名 · 禁止商用转售 |
 
-## 当前发布
+## v0.7.0-beta.12 · 2026-12-17
 
-[**下载完整安装包（Windows x64 / macOS）**](https://github.com/wochixiaodingdang-cmd/ai-credit-collector-free/releases/download/v0.7.0-beta.10/ai-credit-collector-full-v0.7.0-beta.10.zip)　·　[轻量 Skill（需配合完整包）](https://github.com/wochixiaodingdang-cmd/ai-credit-collector-free/releases/download/v0.7.0-beta.10/ai-credit-collector-skill-v0.7.0-beta.10.zip)
+基于 AI 额度工作台（作者 zhyxing）修改。
 
-## v0.7.0-beta.10 · 2026-12-14
+- 首页新增「每日一则 AI 新闻」，优先选取额度、计费和服务变动。点「看影响」阅读建议和官方原文。右上角可收起本期，页脚可关闭新闻并停止后续更新。
+- [GitHub Actions](https://github.com/wochixiaodingdang-cmd/ai-credit-collector-free/actions/workflows/daily-news.yml) 按北京时间 08:17 采集，12:17、17:17 补采。当天没有合适的消息就保留上一期。摘要与建议由规则整理，实际变更以官方公告为准。
+- 打开工作台会在后台读取公开新闻文件，优先 GitHub Raw，遇到故障时尝试 jsDelivr 和 GitHub API。新闻服务不上传账号、余额、授权或领取记录。网络服务可看到常规请求信息，例如 IP 地址。
+- 当天内容已同步就直接读取缓存。无法更新时保留上期或安装包附带的首期，标注选读日期，打开页面期间约一小时后再试。定时领取和新闻采集各自独立，无需更改领取授权或本机计划任务。
 
-基于 AI 额度工作台（作者 zhyxing）修改。本次更新针对 Windows 定时领取。
+## v0.7.0-beta.11 · 2026-12-17
 
-- 修复开机后首次运行可能一直停在准备阶段的问题。工作台未打开时，定时任务会临时启动本机服务，任务结束时释放它。已经打开的同版本工作台会继续运行。
-- PowerShell 按批次显示正在处理的平台。等待超过 30 秒时显示已用时间。结束时列出各平台状态和已确认的数量，保留 10 秒后自动关闭。
-- 新增本机文字报告 `最近一次自动领取.txt`，默认保存在 `%LOCALAPPDATA%\AI Credit Collector`。每次定时运行更新该文件，历史日志仍在 `scheduled.log`。需要核对后续变化时，请查看工作台的「领取记录」。
-- 定时任务找不到 Ego Lite 时会提示先手动完成安装，避免停在安装向导。保留既有授权范围、日期、历史记录和同日防重复机制。
-- 新增 Windows 冷启动、释放端口及当日重复触发的回归测试。Windows 下 56 项 Node 测试及两组客户端模拟回执通过。macOS 本次未实机验证。
+基于 AI 额度工作台（作者 zhyxing）修改。
+
+- 在首页「每日自动领取」旁打开「自动领取设置」，选择平台和开始日期。选择「指定结束日期」时包含结束当天，首次默认 7 天。选择「长期有效」并点「确认长期授权」后，一直有效到手动关闭或修改。
+- 授权范围与首页临时勾选互相独立。旧授权保持原期限，升级不会自动续期，也不会增加平台。
+- 可更改日期、平台或关闭授权。变更从下次定时运行生效。关闭保留历史记录和系统任务，不会再执行定时领取。
+- 同日防重复规则保持不变。Windows 下通过 59 项自动化测试和两组客户端样例，已复核桌面和窄屏操作。macOS 未实机验证。
+
+保存授权不会立即领取，也不会创建或更改系统定时任务。已有定时任务无需重装。运行时间仍由系统或本机助手管理。换账号后请重新确认授权范围。
 
 ### 已在使用定时任务
 
@@ -30,7 +36,7 @@
 
 ### 首次安装
 
-完整解压 `ai-credit-collector-full-v0.7.0-beta.10.zip`。Windows 用户双击 `assets\workbench\Start-Windows.cmd`，按提示完成 Ego Lite 安装和平台登录。建议先选一个平台核对。轻量 Skill 和 GitHub 自动生成的源码包均不含完整运行环境。下载后可用 `SHA256SUMS.txt` 校验。
+完整解压 `ai-credit-collector-full-v0.7.0-beta.12.zip`。Windows 用户双击 `assets\workbench\Start-Windows.cmd`，按提示完成 Ego Lite 安装和平台登录。建议先选一个平台核对。轻量 Skill 和 GitHub 自动生成的源码包均不含完整运行环境。下载后可用 `SHA256SUMS.txt` 校验。
 
 任务正常退出只表示程序执行完毕。实际到账请以各平台当日回执为准。反馈问题时请勿公开账号、授权文件或原始日志。
 

@@ -1,6 +1,6 @@
 {
   "name": "ai-credit-collector",
-  "version": "0.7.0-beta.10",
+  "version": "0.7.0-beta.12",
   "description": "在用户自己的 Ego 浏览器领取并核验国内 AI 平台的免费额度。",
   "author": {
     "name": "zhyxing",

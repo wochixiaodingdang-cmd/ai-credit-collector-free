@@ -69,7 +69,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\start-windows.ps1 -Check
 
 ### D. 定时（用户要"每天自动领"时）
 
-1. 先写授权范围（这是**定时任务唯一的开关**，没有它定时会输出 `outside-approved-dates` 并直接退出）：
+在首页「每日自动领取」旁打开「自动领取设置」，选择平台和开始日期。选择「指定结束日期」时包含结束当天，首次默认 7 天。选择「长期有效」并点「确认长期授权」后，一直有效到手动关闭或修改。 保存授权不会立即领取，也不会创建或更改系统定时任务。已有定时任务无需重装。运行时间仍由系统或本机助手管理。换账号后请重新确认授权范围。
+
+助手仅在用户明确要求长期授权时，才可将固定期限命令中的 `--through=YYYY-MM-DD` 替换为 `--unlimited`，同时保留 `--from`、`--ids` 和 `--approved`。两种期限参数互斥。
+
+1. 用命令行配置固定期限时，请用户确认范围和日期。
    `... panel\daily.mjs authorize --ids=<ID,ID> --from=YYYY-MM-DD --through=YYYY-MM-DD --approved`
 2. 装任务：`powershell -NoProfile -ExecutionPolicy Bypass -File .\install-schedule.ps1 -Time 09:30`
 3. 验证任务状态和 scheduled.log。日志中的 exit code 0 表示命令正常结束。核对 verified、各平台结果和 skipped 才能判断是否到账。

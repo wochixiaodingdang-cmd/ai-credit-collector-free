@@ -1,6 +1,6 @@
 # 豆包、WorkBuddy、DeepSeek Harness 本地调用
 
-基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.10 · 2026-12-14
+基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.11 · 2026-12-17
 
 完整包解压后，找到 assets/workbench。轻量 Skill 包只提供操作说明，需要配合完整安装目录。三个助手均可通过同一用户桌面上的本地 PowerShell 运行。仅能聊天或在远程容器执行命令的会话无法访问本机登录状态。
 

@@ -1,6 +1,7 @@
 import { resolvePort, validSession } from "./session.mjs";
 import { spawn } from "node:child_process";
-import { access, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { randomUUID, createHash } from "node:crypto";
+import { access, mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -12,11 +13,49 @@ const serverPath = join(import.meta.dirname, "server.mjs");
 export function validApproval(approval, day) {
   const validDay = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().startsWith(value + "T");
-  return approval?.version === 1 && validDay(day) && validDay(approval.from) && validDay(approval.through) &&
-    day >= approval.from && day <= approval.through &&
+  const finite = approval?.version === 1 && !Object.hasOwn(approval, "duration") &&
+    validDay(approval.through) && day <= approval.through;
+  const unlimited = approval?.version === 2 && approval.duration === "unlimited" && approval.through === null;
+  return (finite || unlimited) && validDay(day) && validDay(approval.from) && day >= approval.from &&
     Array.isArray(approval.ids) && approval.ids.length > 0 && new Set(approval.ids).size === approval.ids.length &&
     approval.ids.every((id) => byId.has(id));
 }
+
+function approvalRevision(approval) {
+  return createHash("sha256").update(JSON.stringify(approval ?? null)).digest("hex");
+}
+
+// Sharing the writer keeps the CLI and the dashboard on the same authorization rules.
+export async function saveApproval(directory, input, options = {}) {
+  if (input?.approved !== true) throw new Error("请先确认本次定时授权变更。");
+  const path = join(directory, "daily-approval.json");
+  if (options.checkRevision) {
+    let current;
+    try { current = JSON.parse(await readFile(path, "utf8")); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+    if (input.revision !== approvalRevision(current)) throw new Error("授权设置已变化，请关闭后重新打开设置。");
+  }
+  if (input.duration === "off") {
+    try { await unlink(path); } catch (error) { if (error.code !== "ENOENT") throw error; }
+    return null;
+  }
+  const { from, through, ids, duration } = input;
+  if (!["fixed", "unlimited"].includes(duration)) throw new Error("请选择授权期限。");
+  const agreement = duration === "unlimited" ? { version: 2, duration, from, through, ids } :
+    { version: 1, from, through, ids };
+  if (!validApproval(agreement, from) || !ids.every((id) => supportedOnHost(byId.get(id)))) {
+    throw new Error("请检查起止日期，并选择至少一个本机支持的平台。");
+  }
+  if (options.day && duration === "fixed" && through < options.day) throw new Error("结束日期不能早于今天。");
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  const temporary = path + "." + randomUUID();
+  try {
+    await writeFile(temporary, JSON.stringify(agreement) + "\n", { mode: 0o600, flag: "wx" });
+    await rename(temporary, path);
+  } finally { await unlink(temporary).catch(() => {}); }
+  return agreement;
+}
+
 
 export async function runDaily({ ids, send, day }) {
   const results = new Map();
@@ -83,9 +122,11 @@ export async function readDailyStatus(directory, day) {
     }
   }
   const today = results.size > 0 ? { day, results: platforms.flatMap(({ id }) => results.has(id) ? [results.get(id)] : []) } : null;
-  const trial = approval ? { from: approval.from, through: approval.through, count: approval.ids.length,
-    active: validApproval(approval, day) } : null;
-  return { trial, today };
+  const trial = approval && validApproval(approval, approval.from) ? {
+    from: approval.from, through: approval.through, unlimited: approval.duration === "unlimited",
+    ids: approval.ids, count: approval.ids.length, active: validApproval(approval, day),
+  } : null;
+  return { trial, today, revision: approvalRevision(approval) };
 }
 
 let temporaryPanel;
@@ -143,10 +184,13 @@ async function panelAccess(port, temporary = false) {
 }
 
 async function main([command = "plan", ...args]) {
-  if (args.some((word) => word !== "--approved" && !/^--(?:ids|from|through|port)=/.test(word)) ||
+  if (args.some((word) => word !== "--approved" && word !== "--unlimited" && !/^--(?:ids|from|through|port)=/.test(word)) ||
       args.filter((word) => word.startsWith("--ids=")).length > 1) {
     throw new Error("参数格式无效。平台范围请写为 --ids=平台ID,平台ID。");
   }
+  const unlimited = args.includes("--unlimited");
+  if (unlimited && (command !== "authorize" || !args.some((a) => a.startsWith("--ids=")) ||
+      args.some((a) => a.startsWith("--through=")))) throw new Error("长期授权仅用于 authorize，请明确指定平台且不要同时指定结束日期。");
   const arg = (name) => args.find((word) => word.startsWith(name + "="))?.split("=").slice(1).join("=");
   const hostPlatforms = platforms.filter((platform) => supportedOnHost(platform));
   const list = arg("--ids");
@@ -170,13 +214,9 @@ async function main([command = "plan", ...args]) {
   }
   if (command === "authorize") {
     if (!args.includes("--approved")) throw new Error("请先确认用户授权的范围和时段。");
-    const agreement = { version: 1, from: arg("--from"), through: arg("--through"), ids };
-    if (!validApproval(agreement, agreement.from)) throw new Error("请提供有效的开始和结束日期。");
-    await mkdir(dataDir, { recursive: true, mode: 0o700 });
-    const temporary = approvalFile + "." + process.pid;
-    await writeFile(temporary, JSON.stringify(agreement) + "\n", { mode: 0o600, flag: "wx" });
-    await rename(temporary, approvalFile);
-    return console.log(JSON.stringify({ authorized: true, from: agreement.from, through: agreement.through, count: ids.length }));
+    const agreement = await saveApproval(dataDir, { approved: true, ids, from: arg("--from"),
+      duration: unlimited ? "unlimited" : "fixed", through: unlimited ? null : arg("--through") });
+    return console.log(JSON.stringify({ authorized: true, unlimited, from: agreement.from, through: agreement.through, count: ids.length }));
   }
   if (command === "status") return console.log(JSON.stringify(await readDailyStatus(dataDir, day)));
   const scheduled = command === "scheduled";

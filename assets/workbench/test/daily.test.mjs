@@ -183,3 +183,89 @@ test("Windows scheduled cold start releases its panel and preserves the daily gu
     assert.equal(receipt.amount, 12);
     assert.equal(JSON.parse((await run()).at(-1)).status, "already-run");
   });
+
+test("unlimited access needs an explicit v2 grant, a start date and a nonempty scope", () => {
+  const long = { version: 2, from: day, duration: "unlimited", through: null, ids: ["wps"] };
+  assert.equal(validApproval(long, "2026-12-07"), false);
+  assert.equal(validApproval(long, day), true);
+  assert.equal(validApproval(long, "2099-12-31"), true);
+  for (const malformed of [null, {}, { ...agreement, through: null }, { ...agreement, through: undefined },
+    { ...long, version: 1 }, { ...long, through: "2030-08-01" }, { ...long, duration: undefined },
+    { ...long, through: undefined }, { ...long, ids: [] }, { ...long, ids: ["wps", "wps"] },
+    { ...long, ids: ["unsupported"] }, { ...long, from: "2026-02-30" }]) {
+    assert.equal(validApproval(malformed, day), false);
+  }
+});
+
+test("the panel protects authorizations and rejects stale edits, invalid dates and unintended grants", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "credit-approval-test-"));
+  const panel = createPanel({ dataDir: dir, clock: () => new Date(day + "T04:00Z") });
+  t.after(async () => {
+    panel.close();
+    panel.closeAllConnections();
+    await rm(dir, { recursive: true, force: true });
+  });
+  panel.listen(0, "127.0.0.1");
+  await once(panel, "listening");
+  const origin = "http://127.0.0.1:" + panel.address().port;
+  const { key } = await (await fetch(origin + "/api/session")).json();
+  const status = async () => (await fetch(origin + "/api/daily")).json();
+  const post = async (body, override) => (await fetch(origin + "/api/daily/approval", {
+    method: "POST", headers: { Origin: origin, "X-Panel-Key": key, "Content-Type": "application/json", ...override },
+    body: JSON.stringify(body),
+  })).status;
+  const grant = { approved: true, from: day, duration: "unlimited", through: null, ids: ["wps"],
+    revision: (await status()).revision };
+  assert.equal(await post(grant, { Origin: "https://example.com" }), 403);
+  assert.equal(await post(grant, { "X-Panel-Key": "wrong" }), 403);
+  assert.equal(await post(grant, { "Content-Type": "text/plain" }), 403);
+  for (const invalid of [{ approved: false }, { ids: [] }, { duration: "fixed" }, { through: day },
+    { from: "2026-12-09", duration: "fixed", through: day }, { duration: "fixed", from: "2026-12-01", through: "2026-12-02" }]) {
+    assert.equal(await post({ ...grant, ...invalid }), 400);
+  }
+  assert.equal((await status()).trial, null);
+  assert.equal(await post(grant), 200);
+  const updated = await status();
+  assert.equal(updated.trial.unlimited, true);
+  assert.equal(updated.trial.active, true);
+  assert.deepEqual(updated.trial.ids, ["wps"]);
+  assert.equal(await post({ ...grant, duration: "off" }), 400);
+  assert.equal(await post({ ...grant, revision: updated.revision, duration: "fixed", through: day }), 200);
+  const finite = await status();
+  assert.equal(finite.trial.unlimited, false);
+  assert.equal(finite.trial.active, true);
+  assert.equal((await readDailyStatus(dir, "2026-12-09")).trial.active, false);
+  assert.equal(await post({ approved: true, revision: finite.revision, duration: "off" }), 200);
+  assert.equal((await status()).trial, null);
+});
+
+test("a scheduled run obeys explicit long-term scope and the daily guard, then skips after revocation", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "credit-unlimited-test-"));
+  const visits = [];
+  const panel = createPanel({ dataDir: dir, runner: async (input) => {
+    visits.push(input.platforms.map(({ id }) => id));
+    return { results: [{ id: "wps", status: "already", amount: 10 }] };
+  } });
+  t.after(async () => {
+    panel.close();
+    panel.closeAllConnections();
+    await rm(dir, { recursive: true, force: true });
+  });
+  panel.listen(0, "127.0.0.1");
+  await once(panel, "listening");
+  const call = async (...args) => JSON.parse((await execute(process.execPath, [
+    fileURLToPath(new URL("../panel/daily.mjs", import.meta.url)), ...args, "--port=" + panel.address().port,
+  ], { env: { ...process.env, CREDIT_DATA_DIR: dir, CREDIT_DAILY_PROGRESS: "" } })).stdout);
+  const flags = ["authorize", "--from=2000-01-01", "--unlimited"];
+  await assert.rejects(call(...flags, "--ids=wps"));
+  await assert.rejects(call(...flags, "--approved"));
+  await assert.rejects(call(...flags, "--approved", "--ids=wps", "--through=2099-01-01"));
+  assert.equal((await call(...flags, "--ids=wps", "--approved")).unlimited, true);
+  assert.equal((await call("scheduled")).results[0].id, "wps");
+  assert.equal((await call("scheduled")).status, "already-run");
+  const { saveApproval } = await import("../panel/daily.mjs");
+  await saveApproval(dir, { duration: "off", approved: true });
+  assert.equal((await call("scheduled")).status, "outside-approved-dates");
+  assert.deepEqual(visits, [["wps"]]);
+  assert.equal((await call("status")).today.results[0].id, "wps");
+});

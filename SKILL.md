@@ -5,7 +5,7 @@ description: 安装和启动本机 AI 额度工作台，领取或核对免费每
 
 # AI 免费额度领取
 
-基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.10 · 2026-12-14
+基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.11 · 2026-12-17
 
 Windows 本地助手优先参考 [跨助手调用](references/hosts.md)，可用完整工作台目录内的 assistant.ps1。默认优先 4373，遇到旧版工作台时自动尝试 4374。以启动器实际返回地址为准。显式指定端口时，服务版本不一致会报错。不要并行操作共用数据的两个版本。
 
@@ -39,7 +39,9 @@ CLI 示例中的 `node` 可换成包内实际路径。Windows 用 `.\vendor\node
 
 先运行 `node panel/daily.mjs plan` 查看本机可用的平台 ID 和运行方式。用户批准具体平台后，用 `node panel/daily.mjs run --ids=<逗号分隔的平台ID> --approved` 并等到结束。只有全量获批时才省略 `--ids`。命令会启动或复用本机面板，逐平台返回结果。截图关闭。
 
-定时前确认平台清单、每日时间、起止日、读取范围和保存位置。先用 `node panel/daily.mjs authorize --ids=<ID...> --from=<起> --through=<止> --approved` 把授权范围写入本机，再用可在这台电脑执行命令的调度器运行 `node panel/daily.mjs scheduled`。Windows 可直接用包内脚本：`powershell -NoProfile -ExecutionPolicy Bypass -File .\install-schedule.ps1 -Time 09:30` 注册每天一次的交互会话任务（动作是 `run-daily.ps1`：确保面板与 Ego 就绪后执行 `scheduled`，日志写数据目录的 `scheduled.log`，支持 `-Uninstall`）；没有 `authorize` 时 `scheduled` 会输出 `outside-approved-dates` 且不访问任何平台。读取 [定时配置与验收](references/schedule.md) 获取命令、日期限制和故障处理。定时运行不接管用户正在处理的网页登录。登录、验证和辅助功能权限集中反馈。
+在首页「每日自动领取」旁打开「自动领取设置」，选择平台和开始日期。选择「指定结束日期」时包含结束当天，首次默认 7 天。选择「长期有效」并点「确认长期授权」后，一直有效到手动关闭或修改。 保存授权不会立即领取，也不会创建或更改系统定时任务。已有定时任务无需重装。运行时间仍由系统或本机助手管理。换账号后请重新确认授权范围。 助手仅在用户明确要求长期授权时，才可将固定期限命令中的 `--through=YYYY-MM-DD` 替换为 `--unlimited`，同时保留 `--from`、`--ids` 和 `--approved`。两种期限参数互斥。
+
+固定期限也可以用 `node panel/daily.mjs authorize --ids=<ID...> --from=<起> --through=<止> --approved` 把授权范围写入本机，再用可在这台电脑执行命令的调度器运行 `node panel/daily.mjs scheduled`。Windows 可直接用包内脚本：`powershell -NoProfile -ExecutionPolicy Bypass -File .\install-schedule.ps1 -Time 09:30` 注册每天一次的交互会话任务（动作是 `run-daily.ps1`：确保面板与 Ego 就绪后执行 `scheduled`，日志写数据目录的 `scheduled.log`，支持 `-Uninstall`）；没有 `authorize` 时 `scheduled` 会输出 `outside-approved-dates` 且不访问任何平台。读取 [定时配置与验收](references/schedule.md) 获取命令、日期限制和故障处理。定时运行不接管用户正在处理的网页登录。登录、验证和辅助功能权限集中反馈。
 
 ## 官方桌面端
 

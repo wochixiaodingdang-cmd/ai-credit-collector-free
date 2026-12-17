@@ -1,6 +1,6 @@
 # 快速上手 · Windows
 
-基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.10 · 2026-12-14
+基于 AI 额度工作台（作者 zhyxing）修改 · v0.7.0-beta.11 · 2026-12-17
 
 [豆包、WorkBuddy、DeepSeek Harness 共用入口](references/hosts.md)
 
@@ -84,13 +84,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install-schedule.ps1 -Time
 - 想换时间就带新时间再跑一次；不想要了就加 `-Uninstall`。
 - 窗口会显示进度和逐项结果，10 秒后自动关闭。默认在 `%LOCALAPPDATA%\AI Credit Collector` 查看 `最近一次自动领取.txt` 和历史日志 `scheduled.log`。退出码 0 只表示程序正常结束，到账情况以逐项结果为准。
 
-**C 的前置条件**：定时任务只按你事先授权的日期范围领取。第一次用之前，先让豆包执行一次授权（把日期换成你想要的区间）：
+**设置授权**
 
-```powershell
-.\vendor\node\win-x64\node.exe panel\daily.mjs authorize --ids=workbuddy,lobsterai,monkeycode --from=2026-12-12 --through=2027-01-11 --approved
-```
+在首页「每日自动领取」旁打开「自动领取设置」，选择平台和开始日期。选择「指定结束日期」时包含结束当天，首次默认 7 天。选择「长期有效」并点「确认长期授权」后，一直有效到手动关闭或修改。
 
-没有有效授权时，任务会提示跳过，不访问领取页面。
+保存授权不会立即领取，也不会创建或更改系统定时任务。已有定时任务无需重装。运行时间仍由系统或本机助手管理。换账号后请重新确认授权范围。 在同一处点击「关闭授权」并确认后，下一次任务会跳过领取。
 
 ---
 

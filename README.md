@@ -2,13 +2,21 @@
 
 把每天要翻的十几个页面，变成一张能核对的领取记录。
 
+新版首页每天选读一条 AI 官方消息，优先关注额度和计费。可在页脚关闭。详见[更新记录](RELEASE.md)。
+
 **[下载完整安装包 →](https://github.com/wochixiaodingdang-cmd/ai-credit-collector-free/releases/latest)**　·　[首次使用](QUICKSTART.md)　·　[豆包 / WorkBuddy / DeepSeek Harness](references/hosts.md)　·　[许可](LICENSE)
 
-> 基于 AI 额度工作台（作者 zhyxing）修改 · 2026-12-14 · v0.7.0-beta.10。源码公开，个人免费使用，禁止商用。修改内容见 [变更记录](references/changes.md)。
+> 基于 AI 额度工作台（作者 zhyxing）修改 · 2026-12-17 · v0.7.0-beta.12。源码公开，个人免费使用，禁止商用。修改内容见 [变更记录](references/changes.md)。
 
-### Windows 定时领取更新
+### 自己决定自动领取多久
 
-本版修复开机后 PowerShell 一直停在准备阶段的问题。现在可看到当前批次、等待时间和每家平台的领取结果。结果保留 10 秒后窗口自动关闭。在文件资源管理器地址栏输入 `%LOCALAPPDATA%\AI Credit Collector`，打开 `最近一次自动领取.txt` 即可回看。已有定时任务请参阅[升级步骤](RELEASE.md#已在使用定时任务)。
+在首页「每日自动领取」旁打开「自动领取设置」，选择平台和开始日期。选择「指定结束日期」时包含结束当天，首次默认 7 天。选择「长期有效」并点「确认长期授权」后，一直有效到手动关闭或修改。
+
+保存授权不会立即领取，也不会创建或更改系统定时任务。已有定时任务无需重装。运行时间仍由系统或本机助手管理。换账号后请重新确认授权范围。 需要停用时，点击「关闭授权」并确认。
+
+### Windows 定时运行
+
+运行时可看到当前批次、等待时间和每家平台的领取结果。结果保留 10 秒后窗口自动关闭。在文件资源管理器地址栏输入 `%LOCALAPPDATA%\AI Credit Collector`，打开 `最近一次自动领取.txt` 即可回看。已有定时任务请参阅[升级步骤](RELEASE.md#已在使用定时任务)。
 
 ![使用演示数据呈现的 AI 额度工作台](preview.jpg)
 
@@ -50,9 +58,8 @@ node panel/server.mjs
 
 ## 验证记录
 
-2026 年 12 月 14 日，Windows 下 56 项 Node 测试和两组客户端模拟回执通过。已验证工作台关闭和已打开时的定时启动、结果保存和自动退出。测试结果不代表所有平台均能到账。面板图片使用演示数据。
+2026 年 12 月 17 日，Windows 下 59 项 Node 测试和两组客户端模拟回执通过。已验证工作台关闭和已打开时的定时启动、结果保存和自动退出。测试结果不代表所有平台均能到账。面板图片使用演示数据。
 
 ## 许可与反馈
 
 个人自用免费，原样分享须保留署名及完整许可。禁止商用转售、付费捆绑或收费代领。详见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。如有问题，请通过 [Issues](https://github.com/wochixiaodingdang-cmd/ai-credit-collector-free/issues) 说明系统版本、工作台版本、平台名称、操作步骤和脱敏结果。
-
