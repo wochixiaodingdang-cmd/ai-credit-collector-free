@@ -177,5 +177,12 @@ export async function publish(file, day, gather = collect) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const day = new Date(Date.now() + 8 * 3600000).toISOString().slice(0,10);
-  console.log(day, await publish(new URL("./daily.json", import.meta.url), day));
+  const result = await publish(new URL("./daily.json", import.meta.url), day);
+  console.log(day, result);
+  // Manual health check can exercise the official sites even after publication.
+  if (result === "already published" && process.env.GITHUB_EVENT_NAME === "workflow_dispatch") {
+    const preview = pickStory(await collect(), day);
+    if (!preview) throw new Error("No recent eligible stories");
+    console.log("Preview only:", preview.key, preview.published);
+  }
 }
