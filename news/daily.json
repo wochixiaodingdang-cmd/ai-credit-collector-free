@@ -2,6 +2,17 @@
   "version": 1,
   "history": [
     {
+      "key": "bailian",
+      "source": "阿里云百炼",
+      "published": "2026-12-14",
+      "title": "DeepSeek 模型闲时策略调整",
+      "summary": "有定时调用的用户可核对新的闲时时段、适用模型和计费方式。",
+      "category": "额度与费用",
+      "impact": "这是百炼发布的产品公告。公告发布日期和实际生效时间可能不同，请按原文核对。",
+      "url": "https://www.aliyun.com/notice/118983",
+      "selected": "2026-12-18"
+    },
+    {
       "key": "buddy",
       "source": "WorkBuddy",
       "published": "2026-12-17",
