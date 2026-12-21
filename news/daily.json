@@ -2,6 +2,17 @@
   "version": 1,
   "history": [
     {
+      "key": "bailian",
+      "source": "阿里云百炼",
+      "published": "2026-12-16",
+      "title": "DeepSeek-V4.1-Flash 升级通知",
+      "summary": "新功能可能分批开放，先核对适用的版本、地区及套餐。",
+      "category": "产品更新",
+      "impact": "这是百炼发布的升级公告。公告发布日期和实际生效时间可能不同，请按原文核对。",
+      "url": "https://www.aliyun.com/notice/118997",
+      "selected": "2026-12-21"
+    },
+    {
       "key": "github",
       "source": "GitHub",
       "published": "2026-12-18",
