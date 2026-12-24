@@ -2,6 +2,17 @@
   "version": 1,
   "history": [
     {
+      "key": "bailian",
+      "source": "阿里云百炼",
+      "published": "2026-12-22",
+      "title": "智能体服务平台 AgentStudio Evolution 应用评测变更通知",
+      "summary": "请到官方原文确认变更对当前版本和使用方式的影响。",
+      "category": "工具动态",
+      "impact": "这是百炼发布的产品公告。公告发布日期和实际生效时间可能不同，请按原文核对。",
+      "url": "https://www.aliyun.com/notice/118915",
+      "selected": "2026-12-25"
+    },
+    {
       "key": "buddy",
       "source": "WorkBuddy",
       "published": "2026-12-23",
@@ -66,17 +77,6 @@
       "impact": "若遇到积分消耗异常，可先确认客户端版本，再对照官方用量明细。修复说明不代表历史扣费会自动退回。",
       "url": "https://www.codebuddy.cn/docs/workbuddy/Changelog#_5-13-2-%E7%89%88%E6%9C%AC%E5%8F%91%E5%B8%83-%F0%9F%9A%80-2026-12-17",
       "selected": "2026-12-19"
-    },
-    {
-      "key": "bailian",
-      "source": "阿里云百炼",
-      "published": "2026-12-14",
-      "title": "DeepSeek 模型闲时策略调整",
-      "summary": "有定时调用的用户可核对新的闲时时段、适用模型和计费方式。",
-      "category": "额度与费用",
-      "impact": "这是百炼发布的产品公告。公告发布日期和实际生效时间可能不同，请按原文核对。",
-      "url": "https://www.aliyun.com/notice/118983",
-      "selected": "2026-12-18"
     }
   ]
 }
