@@ -2,6 +2,17 @@
   "version": 1,
   "history": [
     {
+      "key": "buddy",
+      "source": "WorkBuddy",
+      "published": "2026-12-25",
+      "title": "WorkBuddy 5.14.1 版本更新（灰度中）",
+      "summary": "优化定时任务列表加载，减少卡顿等待",
+      "category": "产品更新",
+      "impact": "新功能可能分批开放，先核对适用的版本、地区及套餐。",
+      "url": "https://www.codebuddy.cn/docs/workbuddy/Changelog#_5-14-1-%E7%89%88%E6%9C%AC%E5%8F%91%E5%B8%83-%F0%9F%9A%80-2026-12-25-%E7%81%B0%E5%BA%A6%E4%B8%AD",
+      "selected": "2026-12-26"
+    },
+    {
       "key": "bailian",
       "source": "阿里云百炼",
       "published": "2026-12-22",
@@ -66,17 +77,6 @@
       "impact": "检查常用工作流是否依赖相关模型或接口，留意公告中的生效日期和替代方案。",
       "url": "https://blog.github.com/changelog/2026-12-18-github-copilot-models-deprecated-on-december-18-2026/",
       "selected": "2026-12-20"
-    },
-    {
-      "key": "buddy",
-      "source": "WorkBuddy",
-      "published": "2026-12-17",
-      "title": "WorkBuddy 5.13.2 修复积分异常消耗问题",
-      "summary": "修复长会话短暂停顿后继续对话时历史上下文被异常裁剪、导致积分消耗异常升高的问题",
-      "category": "额度与费用",
-      "impact": "若遇到积分消耗异常，可先确认客户端版本，再对照官方用量明细。修复说明不代表历史扣费会自动退回。",
-      "url": "https://www.codebuddy.cn/docs/workbuddy/Changelog#_5-13-2-%E7%89%88%E6%9C%AC%E5%8F%91%E5%B8%83-%F0%9F%9A%80-2026-12-17",
-      "selected": "2026-12-19"
     }
   ]
 }
