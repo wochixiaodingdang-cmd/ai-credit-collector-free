@@ -2,6 +2,17 @@
   "version": 1,
   "history": [
     {
+      "key": "github",
+      "source": "GitHub",
+      "published": "2026-12-24",
+      "title": "Automations cron trigger and more in Copilot for JetBrains",
+      "summary": "This update brings inline chat handoff, more scheduling options for automations, and new ways to start remote sessions in GitHub Copilot for JetBrains.",
+      "category": "产品更新",
+      "impact": "新功能可能分批开放，先核对适用的版本、地区及套餐。",
+      "url": "https://blog.github.com/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains/",
+      "selected": "2026-12-27"
+    },
+    {
       "key": "buddy",
       "source": "WorkBuddy",
       "published": "2026-12-25",
@@ -66,17 +77,6 @@
       "impact": "这是百炼发布的升级公告。公告发布日期和实际生效时间可能不同，请按原文核对。",
       "url": "https://www.aliyun.com/notice/118997",
       "selected": "2026-12-21"
-    },
-    {
-      "key": "github",
-      "source": "GitHub",
-      "published": "2026-12-18",
-      "title": "GitHub Copilot models deprecated on December 18, 2026",
-      "summary": "As of today, December 18, 2026, we have deprecated the following models across all GitHub Copilot experiences (including Copilot Chat, inline edits, ask a…",
-      "category": "服务变动",
-      "impact": "检查常用工作流是否依赖相关模型或接口，留意公告中的生效日期和替代方案。",
-      "url": "https://blog.github.com/changelog/2026-12-18-github-copilot-models-deprecated-on-december-18-2026/",
-      "selected": "2026-12-20"
     }
   ]
 }
