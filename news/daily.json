@@ -4,6 +4,17 @@
     {
       "key": "buddy",
       "source": "WorkBuddy",
+      "published": "2027-01-02",
+      "title": "WorkBuddy 5.14.3 版本更新（灰度中）",
+      "summary": "优化语音输入后的划词选择体验，开麦输入内容也可正常划词操作",
+      "category": "产品更新",
+      "impact": "新功能可能分批开放，先核对适用的版本、地区及套餐。",
+      "url": "https://www.codebuddy.cn/docs/workbuddy/Changelog#_5-14-3-%E7%89%88%E6%9C%AC%E5%8F%91%E5%B8%83-%F0%9F%9A%80-2027-01-02-%E7%81%B0%E5%BA%A6%E4%B8%AD",
+      "selected": "2027-01-03"
+    },
+    {
+      "key": "buddy",
+      "source": "WorkBuddy",
       "published": "2026-12-29",
       "title": "WorkBuddy 5.14.2 版本更新（灰度中）",
       "summary": "修复定时任务使用免费模型触发限频后提示异常且无法自动消失，以及云电脑模式下额度提示气泡偏移到窗口左上角的问题",
@@ -66,17 +77,6 @@
       "impact": "如果你在用这项服务，先对照官方说明核对版本、适用范围和用量记录，再安排高消耗任务。",
       "url": "https://www.codebuddy.cn/docs/workbuddy/Changelog#_5-14-0-%E7%89%88%E6%9C%AC%E5%8F%91%E5%B8%83-%F0%9F%9A%80-2026-12-23-%E7%81%B0%E5%BA%A6%E4%B8%AD",
       "selected": "2026-12-24"
-    },
-    {
-      "key": "bailian",
-      "source": "阿里云百炼",
-      "published": "2026-12-22",
-      "title": "通义深度搜索、通义数据挖掘、通义播客音频生成轻应用组件下线通知",
-      "summary": "检查常用工作流是否依赖相关模型或接口，留意公告中的生效日期和替代方案。",
-      "category": "服务变动",
-      "impact": "这是百炼发布的产品调整公告。公告发布日期和实际生效时间可能不同，请按原文核对。",
-      "url": "https://www.aliyun.com/notice/119001",
-      "selected": "2026-12-23"
     }
   ]
 }
